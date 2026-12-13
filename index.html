@@ -238,9 +238,14 @@ h1,h2{margin:.2em 0;line-height:1.1}
 /* Mascote que aparece ao lado do nome e na tela inicial. */
 const MASCOTE = '🦉';
 
+/* Cada fase (atividade + nível) tem um banco de PERGUNTAS_POR_FASE perguntas diferentes.
+   Cada rodada tira PERGUNTAS_POR_RODADA delas, sem repetir; quando o banco acaba, o jogo sorteia outro. */
+const PERGUNTAS_POR_RODADA = 5;
+const PERGUNTAS_POR_FASE = 25;
+
 /* Estrelas: 3 estrelas errando no máximo ERROS_PARA_3_ESTRELAS na primeira tentativa;
    2 estrelas acertando pelo menos FRACAO_PARA_2_ESTRELAS das perguntas; senão 1 estrela. */
-const ERROS_PARA_3_ESTRELAS = 1;
+const ERROS_PARA_3_ESTRELAS = 0;
 const FRACAO_PARA_2_ESTRELAS = 0.6;
 
 /* Nome usado para guardar o progresso no navegador. */
@@ -248,29 +253,27 @@ const CHAVE_ARMAZENAMENTO = 'gamificapampa-partes-iguais-v2';
 
 /* Níveis: "maximo" é o maior número usado; "alternativas" é a quantidade de botões. */
 const NIVEIS = [
-  { id: 'facil',   nome: 'Fácil',   emoji: '🍎', maximo: 20,  alternativas: 3, descricao: 'Até 20. Separe objetos, conte grupos e escolha desenhos.' },
+  { id: 'facil',   nome: 'Fácil',   emoji: '🍎', maximo: 20,  alternativas: 3, descricao: 'Até 20. Separe, conte e escolha desenhos.' },
   { id: 'medio',   nome: 'Médio',   emoji: '🤔', maximo: 50,  alternativas: 4, descricao: 'Até 50. Perguntas diretas, contas e certo ou errado.' },
   { id: 'dificil', nome: 'Difícil', emoji: '🏆', maximo: 100, alternativas: 4, descricao: 'Até 100. Situações do dia a dia e comparações.' },
 ];
 
-/* Quantas perguntas de cada tipo entram numa rodada (a ordem é sorteada).
+/* Tipos de pergunta de cada nível. O banco de cada fase reparte as perguntas
+   igualmente entre eles, e cada rodada tenta trazer tipos diferentes.
    "umaParte" vale para Metade, Terça, Quarta, Quinta e Décima;
-   "misturado" vale para o Desafio Misturado.
-   Tipos disponíveis: separar, contarGrupos, escolherDesenho, direta, conta,
-   verdadeiroFalso, nomeDaParte, divisaoParaParte, situacao, quantoSobra,
-   comparacao, comparacaoDiferente. */
-const MISTURA_DE_PERGUNTAS = {
+   "misturado" vale para o Desafio Misturado. */
+const TIPOS_POR_NIVEL = {
   facil: {
-    umaParte:  { separar: 3, contarGrupos: 3, escolherDesenho: 2 },
-    misturado: { separar: 3, contarGrupos: 3, escolherDesenho: 2 },
+    umaParte:  ['separar', 'contarGrupos', 'escolherDesenho', 'escolherQuantidade', 'verdadeiroFalso'],
+    misturado: ['separar', 'contarGrupos', 'escolherDesenho', 'escolherQuantidade', 'verdadeiroFalso'],
   },
   medio: {
-    umaParte:  { direta: 2, conta: 2, verdadeiroFalso: 2, escolherDesenho: 2 },
-    misturado: { direta: 2, conta: 1, nomeDaParte: 2, divisaoParaParte: 1, verdadeiroFalso: 2 },
+    umaParte:  ['direta', 'conta', 'verdadeiroFalso', 'escolherDesenho', 'qualDivisor'],
+    misturado: ['direta', 'conta', 'verdadeiroFalso', 'qualDivisor', 'nomeDaParte', 'divisaoParaParte'],
   },
   dificil: {
-    umaParte:  { situacao: 3, quantoSobra: 2, comparacao: 2, comparacaoDiferente: 1 },
-    misturado: { situacao: 3, quantoSobra: 1, comparacao: 1, comparacaoDiferente: 1, nomeDaParte: 2 },
+    umaParte:  ['situacao', 'quantoSobra', 'comparacao', 'comparacaoDiferente'],
+    misturado: ['situacao', 'quantoSobra', 'comparacao', 'comparacaoDiferente', 'nomeDaParte'],
   },
 };
 
@@ -363,8 +366,9 @@ const DISTANCIA_MINIMA = 3;
 const PROPORCAO_DISTANCIA = 0.4;   // até 40% do resultado para mais ou para menos
 const PASSOS_VIZINHOS = [1, 2, 3, 4, 5, 10];
 
-/* Quantos números diferentes cada divisão precisa ter num nível (para variar as perguntas). */
-const MINIMO_DE_NUMEROS = 4;
+/* Quantos números diferentes cada divisão precisa ter num nível. Com 5 números e
+   5 tipos de pergunta, até a Décima parte no Fácil chega a 25 perguntas diferentes. */
+const MINIMO_DE_NUMEROS = 5;
 
 /* =========================================================
    2. FUNÇÕES PEQUENAS DE APOIO
@@ -650,10 +654,7 @@ function perguntaDaParte(tipo, c, nv) {
   return { tipo, n, d, q: n / d, objeto: sortear(OBJETOS), chave: `${tipo}-${d}-${n}`, marcas: [`numero-${d}-${n}`] };
 }
 
-function tiposDaRodada(c, nv) {
-  const mistura = MISTURA_DE_PERGUNTAS[nv.id][c.divisores.length > 1 ? 'misturado' : 'umaParte'];
-  return embaralhar(Object.entries(mistura).flatMap(([tipo, quantidade]) => Array(quantidade).fill(tipo)));
-}
+const tiposDaFase = (c, nv) => TIPOS_POR_NIVEL[nv.id][c.divisores.length > 1 ? 'misturado' : 'umaParte'];
 
 function tentarCriar(criar, aceita, tentativas) {
   for (let i = 0; i < tentativas; i++) {
@@ -663,20 +664,52 @@ function tentarCriar(criar, aceita, tentativas) {
   return null;
 }
 
-/* Monta a rodada sem repetir pergunta. Primeiro tenta também não repetir números
-   nem modelos de situação ("marcas"); se não der, aceita só a pergunta nova. */
-function gerarPerguntas(c, nv) {
-  const chaves = new Set();
-  const marcas = new Set();
-  return tiposDaRodada(c, nv).map(tipo => {
-    const criar = () => TIPOS[tipo].criar(c, nv);
-    const nova = p => !chaves.has(p.chave);
-    const variada = p => nova(p) && p.marcas.every(m => !marcas.has(m));
-    const pergunta = tentarCriar(criar, variada, 200) || tentarCriar(criar, nova, 200) || criar();
-    chaves.add(pergunta.chave);
-    pergunta.marcas.forEach(m => marcas.add(m));
-    return pergunta;
-  });
+/* Banco da fase: PERGUNTAS_POR_FASE perguntas diferentes (tipo + números),
+   repartidas igualmente entre os tipos do nível. "evitar" são chaves que não podem entrar. */
+function criarBanco(c, nv, evitar) {
+  const tipos = tiposDaFase(c, nv);
+  const chaves = new Set(evitar);
+  const banco = [];
+  for (let i = 0; i < PERGUNTAS_POR_FASE; i++) {
+    const preferido = tipos[i % tipos.length];
+    const ordemDeTentativa = [preferido, ...embaralhar(tipos.filter(t => t !== preferido))];
+    for (const tipo of ordemDeTentativa) {
+      const pergunta = tentarCriar(() => TIPOS[tipo].criar(c, nv), p => !chaves.has(p.chave), 300);
+      if (!pergunta) continue;   // esse tipo já usou todas as combinações de números
+      chaves.add(pergunta.chave);
+      banco.push(pergunta);
+      break;
+    }
+  }
+  return embaralhar(banco);
+}
+
+/* Bancos em uso nesta aula, um por fase. */
+const bancos = {};
+
+/* Pontua uma pergunta do banco: prefere tipos e números que ainda não estão na rodada. */
+function variedade(pergunta, escolhidas) {
+  const tipoNovo = escolhidas.every(p => p.tipo !== pergunta.tipo) ? 2 : 0;
+  const marcasUsadas = new Set(escolhidas.flatMap(p => p.marcas));
+  const numerosNovos = pergunta.marcas.every(m => !marcasUsadas.has(m)) ? 1 : 0;
+  return tipoNovo + numerosNovos;
+}
+
+/* Tira as perguntas da próxima rodada do banco da fase, sem devolver nenhuma. */
+function perguntasDaRodada(c, nv) {
+  const fase = `${c.id}-${nv.id}`;
+  const escolhidas = [];
+  while (escolhidas.length < PERGUNTAS_POR_RODADA) {
+    if (!bancos[fase] || bancos[fase].length === 0) {
+      bancos[fase] = criarBanco(c, nv, escolhidas.map(p => p.chave));
+    }
+    const banco = bancos[fase];
+    const pontos = banco.map(p => variedade(p, escolhidas));
+    const melhor = pontos.indexOf(Math.max(...pontos));
+    escolhidas.push(banco[melhor]);
+    bancos[fase] = banco.filter((_, i) => i !== melhor);
+  }
+  return embaralhar(escolhidas);
 }
 
 /* =========================================================
@@ -847,6 +880,39 @@ function mostrarEscolherDesenho(p, area) {
     botoesAlternativas(alternativas, p, 'desenhos'));
 }
 
+/* ---------- Fácil: qual cesto tem a parte certa? ---------- */
+function mostrarEscolherQuantidade(p, area) {
+  const valores = montarAlternativas(p.q, enganosDaParte(p.n, p.d, p.q), rodada.nivel.alternativas);
+  const alternativas = valores.map(alt => ({
+    ...alt,
+    rotulo: `Cesto com ${alt.rotulo}`,
+    conteudo: desenharGrupos([Number(alt.rotulo)], p.objeto.emoji, { mini: true }),
+  }));
+  area.append(
+    cartaoPergunta(null, `Qual cesto tem ${comArtigo(p.d)} de ${p.n} ${p.objeto.nome}?`, `Aqui estão ${p.n} ${p.objeto.nome}. ${cap(NOME_PARTE[p.d])} é dividir em ${p.d} partes iguais.`),
+    desenharGrupos([p.n], p.objeto.emoji),
+    botoesAlternativas(alternativas, p, 'desenhos'));
+}
+
+/* ---------- Médio: por quanto dividir para achar a parte? ---------- */
+function mostrarQualDivisor(p, area) {
+  const enganos = [
+    ...(p.q !== p.d ? [{ valor: p.q, erro: 'resultado' }] : []),
+    ...embaralhar(DIVISORES.filter(x => x !== p.d)).map(x => ({ valor: x, erro: 'outroDivisor', divisorUsado: x })),
+  ];
+  area.append(
+    cartaoPergunta('🔍', `Para achar ${comArtigo(p.d)} de ${p.n}, eu divido ${p.n} por...`),
+    botoesAlternativas(montarAlternativas(p.d, enganos, rodada.nivel.alternativas), p));
+}
+
+function explicarQualDivisor(p, engano) {
+  const Parte = cap(NOME_PARTE[p.d]);
+  if (engano.erro === 'resultado') {
+    return `${p.q} é o resultado, não o número que divide. ${Parte} é dividir em ${p.d} partes iguais: ${p.n} ÷ ${p.d} = ${p.q}.`;
+  }
+  return `Dividir por ${engano.divisorUsado} é achar ${comArtigo(engano.divisorUsado)}. ${Parte} é dividir por ${p.d}: ${p.n} ÷ ${p.d} = ${p.q}.`;
+}
+
 /* ---------- Médio: pergunta direta, com jeitos diferentes de perguntar ---------- */
 function criarDireta(c, nv) {
   const p = perguntaDaParte('direta', c, nv);
@@ -877,8 +943,10 @@ function criarVerdadeiroFalso(c, nv) {
 }
 
 function mostrarVerdadeiroFalso(p, area) {
+  const comDesenho = rodada.nivel.id === 'facil';   // no Fácil, a criança pode contar os grupos
   area.append(
-    cartaoPergunta('🤔', `${cap(comArtigo(p.d))} de ${p.n} é ${p.valorDito}.`, 'Isso está certo ou errado?'),
+    cartaoPergunta('🤔', `${cap(comArtigo(p.d))} de ${p.n} é ${p.valorDito}.`, comDesenho ? 'Conte um grupo. Isso está certo ou errado?' : 'Isso está certo ou errado?'),
+    comDesenho ? desenharGrupos(gruposIguais(p), p.objeto.emoji) : null,
     botoesAlternativas([
       { rotulo: '✔ Está certo', correta: p.verdadeira, erro: 'disseCerto' },
       { rotulo: '✘ Está errado', correta: !p.verdadeira, erro: 'disseErrado' },
@@ -1176,7 +1244,7 @@ function mostrarSeparar(p, area) {
       : 'Os grupos ficaram iguais! 👏';
     dica.textContent = separando()
       ? 'Toque num objeto: ele vai para o grupo com 👉. Toque num grupo para escolher outro.'
-      : `Agora conte: quantos ${p.objeto.nome} ficaram em cada grupo?`;
+      : 'Agora conte: quanto ficou em cada grupo?';
     desenharMonte();
     desenharGruposDaCrianca();
     desenharAcoes();
@@ -1194,6 +1262,8 @@ const TIPOS = {
   separar:             { criar: (c, nv) => perguntaDaParte('separar', c, nv), mostrar: mostrarSeparar, explicar: explicarParte },
   contarGrupos:        { criar: (c, nv) => perguntaDaParte('contarGrupos', c, nv), mostrar: mostrarContarGrupos, explicar: explicarParte },
   escolherDesenho:     { criar: criarEscolherDesenho, mostrar: mostrarEscolherDesenho, explicar: explicarParte },
+  escolherQuantidade:  { criar: (c, nv) => perguntaDaParte('escolherQuantidade', c, nv), mostrar: mostrarEscolherQuantidade, explicar: explicarParte },
+  qualDivisor:         { criar: (c, nv) => perguntaDaParte('qualDivisor', c, nv), mostrar: mostrarQualDivisor, explicar: explicarQualDivisor },
   direta:              { criar: criarDireta, mostrar: mostrarDireta, explicar: explicarParte },
   conta:               { criar: (c, nv) => perguntaDaParte('conta', c, nv), mostrar: mostrarConta, explicar: explicarParte },
   verdadeiroFalso:     { criar: criarVerdadeiroFalso, mostrar: mostrarVerdadeiroFalso, explicar: explicarVerdadeiroFalso },
@@ -1269,7 +1339,7 @@ function confete(origem) {
    14. RODADA: perguntas e respostas
    ========================================================= */
 function iniciarRodada(c, nv) {
-  rodada = { conteudo: c, nivel: nv, perguntas: gerarPerguntas(c, nv), indice: 0, acertosDePrimeira: 0, errouNestaPergunta: false };
+  rodada = { conteudo: c, nivel: nv, perguntas: perguntasDaRodada(c, nv), indice: 0, acertosDePrimeira: 0, errouNestaPergunta: false };
   mostrarPergunta();
 }
 
