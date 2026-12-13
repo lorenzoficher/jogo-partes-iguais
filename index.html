@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partes Iguais — GamificaPampa</title>
+<style>
+/* =========================================================
+   CORES E ESTILO GERAL (céu azul GamificaPampa)
+   Para mudar a cor de uma atividade, altere CONTEUDOS no JS.
+   ========================================================= */
+:root{
+  --contorno:#1d2340;
+  --sombra:4px 4px 0 var(--contorno);
+  --ceu-topo:#3fa9f5;
+  --ceu-base:#b4e6ff;
+  --texto:#1d2340;
+  --verde:#51cf66;
+  --amarelo:#ffd43b;
+  --azul:#74c0fc;
+  --fonte: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Arial Rounded MT Bold", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--fonte);
+  color:var(--texto);
+  font-size:18px;
+  line-height:1.35;
+  background:linear-gradient(180deg,var(--ceu-topo),var(--ceu-base)) fixed;
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+.escondido{display:none !important}
+.centro{text-align:center}
+
+/* ---------- Nuvens decorativas ---------- */
+.nuvem{position:fixed;left:0;background:#fff;border-radius:999px;opacity:.9;pointer-events:none;z-index:0;animation:nuvem linear infinite}
+.nuvem::before,.nuvem::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.nuvem::before{width:50%;height:170%;left:14%;bottom:30%}
+.nuvem::after{width:36%;height:130%;right:14%;bottom:30%}
+.n1{width:150px;height:42px;top:14%;animation-duration:70s;animation-delay:-10s}
+.n2{width:110px;height:32px;top:46%;animation-duration:90s;animation-delay:-50s}
+.n3{width:180px;height:48px;top:78%;animation-duration:110s;animation-delay:-80s}
+@keyframes nuvem{from{transform:translateX(-40vw)}to{transform:translateX(140vw)}}
+
+/* ---------- Barra do topo ---------- */
+.topo{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));
+  background:#fff;border-bottom:3px solid var(--contorno);
+}
+.topo-titulo{flex:1;text-align:center;font-weight:900;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-icone{
+  width:56px;height:56px;flex:none;font-size:1.6rem;cursor:pointer;
+  border:3px solid var(--contorno);border-radius:14px;background:var(--amarelo);
+  box-shadow:3px 3px 0 var(--contorno);touch-action:manipulation;
+}
+.btn-icone:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--contorno)}
+
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px 14px 48px}
+
+/* ---------- Títulos ---------- */
+h1,h2{margin:.2em 0;line-height:1.1}
+.titulo-ceu{
+  font-size:2.5rem;font-weight:900;color:#fff;text-align:center;
+  -webkit-text-stroke:2px var(--contorno);paint-order:stroke fill;
+  text-shadow:4px 4px 0 var(--contorno);
+}
+.subtitulo{text-align:center;font-weight:700;font-size:1.15rem}
+
+/* ---------- Cartões e botões ---------- */
+.cartao{background:#fff;border:3px solid var(--contorno);border-radius:22px;box-shadow:6px 6px 0 var(--contorno);padding:18px;margin-bottom:16px}
+.btn{
+  font-family:inherit;font-weight:800;font-size:1.2rem;color:var(--texto);
+  min-height:56px;padding:10px 18px;cursor:pointer;
+  background:#fff;border:3px solid var(--contorno);border-radius:16px;box-shadow:var(--sombra);
+  transition:transform .08s,box-shadow .08s;touch-action:manipulation;
+}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--contorno)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-grande{width:100%;font-size:1.4rem;min-height:64px;margin-top:12px}
+.btn-verde{background:var(--verde)}
+.btn-azul{background:var(--azul)}
+.btn-amarelo{background:var(--amarelo)}
+.btn-pequeno{font-size:1rem;min-height:56px}
+
+/* ---------- Tela inicial ---------- */
+.logo{font-size:4rem;text-align:center}
+.rotulo{display:block;font-weight:800;font-size:1.2rem;margin:14px 0 6px}
+.campo{
+  width:100%;font-family:inherit;font-size:1.4rem;font-weight:700;color:var(--texto);
+  min-height:60px;padding:8px 14px;border:3px solid var(--contorno);border-radius:16px;
+  box-shadow:inset 3px 3px 0 rgba(29,35,64,.15);
+}
+.tremer{animation:tremer .4s}
+@keyframes tremer{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* ---------- Menu de atividades ---------- */
+.saudacao{text-align:center;font-weight:800;font-size:1.25rem;background:#fff;border:3px solid var(--contorno);border-radius:18px;box-shadow:var(--sombra);padding:10px 14px;margin-bottom:16px}
+.grade-atividades{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.cartao-atividade{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-family:inherit;color:var(--texto);cursor:pointer;padding:14px 10px;
+  background:var(--cor);border:3px solid var(--contorno);border-radius:20px;box-shadow:5px 5px 0 var(--contorno);
+  touch-action:manipulation;
+}
+.cartao-atividade:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--contorno)}
+.simbolo{
+  display:grid;place-items:center;width:70px;height:70px;font-size:1.9rem;font-weight:900;
+  background:#fff;border:3px solid var(--contorno);border-radius:50%;
+}
+.nome-atividade{font-size:1.15rem;font-weight:900;text-align:center}
+.niveis-mini{width:100%;background:rgba(255,255,255,.85);border:2px solid var(--contorno);border-radius:12px;padding:4px 8px;font-size:.95rem}
+.linha-nivel{display:flex;justify-content:space-between;font-weight:700}
+.mini-estrelas{color:#e8a700;letter-spacing:1px;font-weight:900;-webkit-text-stroke:.5px var(--contorno)}
+.medalha{position:absolute;top:-12px;right:-8px;font-size:2.3rem;animation:balancar 2s ease-in-out infinite}
+@keyframes balancar{50%{transform:rotate(12deg)}}
+
+/* ---------- Escolha de nível ---------- */
+.faixa-titulo{display:flex;align-items:center;gap:12px;justify-content:center;background:var(--cor);border:3px solid var(--contorno);border-radius:20px;box-shadow:var(--sombra);padding:10px;margin-bottom:12px}
+.faixa-titulo h2{font-size:1.7rem}
+.dica-conteudo{text-align:center;font-weight:800;font-size:1.2rem;background:#fff;border:3px solid var(--contorno);border-radius:16px;padding:10px;margin:0 0 14px}
+.btn-nivel{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:14px;min-height:80px}
+.nivel-emoji{font-size:2.2rem}
+.nivel-textos{flex:1;display:flex;flex-direction:column}
+.nivel-textos strong{font-size:1.4rem}
+.nivel-textos small{font-size:1rem;font-weight:600}
+
+/* ---------- Tela de jogo ---------- */
+.titulo-jogo{text-align:center;font-weight:900;font-size:1.2rem;background:var(--cor);border:3px solid var(--contorno);border-radius:14px;padding:6px;margin-bottom:10px}
+.cabecalho-jogo{display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.progresso{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.bolinha{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--contorno)}
+.bolinha.feita{background:var(--amarelo)}
+.bolinha.atual{background:var(--cor);transform:scale(1.25)}
+.progresso-texto{font-weight:900;margin-left:4px}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+.pergunta{text-align:center}
+.enunciado{font-size:1.45rem;font-weight:900;margin:.2em 0}
+.dica{font-size:1.05rem;font-weight:600;margin:.4em 0 0}
+.emoji-grande{font-size:3rem}
+
+.alternativas{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:6px 0 14px}
+.alternativas.texto,.alternativas.desenhos{grid-template-columns:1fr}
+.btn-alt{font-size:2rem;min-height:76px}
+.alternativas.texto .btn-alt{font-size:1.35rem;min-height:64px}
+.alternativas.desenhos .btn-alt{padding:8px;min-height:64px}
+.btn-alt.certo{background:var(--verde);animation:pop .4s}
+.btn-ajuda{width:100%;background:var(--amarelo)}
+.ajuda{margin-top:14px}
+
+/* ---------- Nível fácil: separar objetos ---------- */
+.monte{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:70px;padding:10px;margin-bottom:14px;background:#fff8e1;border:3px dashed var(--contorno);border-radius:18px}
+.monte-vazio{font-weight:800;align-self:center}
+.item{width:48px;height:48px;font-size:30px;line-height:1;padding:0;border:none;background:transparent;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.item.pequeno{width:40px;height:40px;font-size:24px}
+.item:active{transform:scale(.85)}
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-bottom:14px}
+.grupo{background:#fff;border:3px solid var(--contorno);border-radius:16px;box-shadow:3px 3px 0 var(--contorno);padding:6px;min-height:96px;cursor:pointer}
+.grupo.selecionado{background:#fff3bf;border-width:4px;box-shadow:4px 4px 0 var(--cor)}
+.grupo-titulo{font-weight:900;font-size:.95rem;text-align:center}
+.grupo-itens{display:flex;flex-wrap:wrap;justify-content:center}
+.grupo-itens .item{width:36px;height:36px;font-size:24px}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.acoes .btn-pronto{grid-column:1 / -1;background:var(--verde)}
+
+/* ---------- Desenhos de grupos ---------- */
+.desenho-grupos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+.grupo-desenho{flex:0 1 auto;min-width:70px;max-width:180px;min-height:40px;background:#fff;border:3px solid var(--contorno);border-radius:14px;padding:6px;text-align:center}
+.grupo-desenho.saiu{opacity:.35;border-style:dashed}
+.itens-desenho{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:20px;line-height:1.1}
+.ponto{width:11px;height:11px;border-radius:50%;background:var(--cor,#f06595);border:1.5px solid var(--contorno)}
+.desenho-grupos.mini{gap:5px;margin:0}
+.mini .grupo-desenho{min-width:40px;min-height:30px;padding:3px;border-width:2px;border-radius:10px}
+.mini .itens-desenho{font-size:15px}
+.mini .ponto{width:8px;height:8px}
+.qtd{font-weight:900;font-size:1.3rem;margin-top:4px;background:var(--amarelo);border:2px solid var(--contorno);border-radius:10px}
+.conta{font-weight:900;font-size:1.4rem;text-align:center;margin:.3em 0}
+.comparacao{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.linha-comparacao{font-weight:800}
+.barra{width:100%;height:auto;display:block}
+
+/* ---------- Painel (acerto e explicação) ---------- */
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(29,35,64,.45);padding:12px}
+.painel{width:100%;max-width:620px;max-height:90vh;overflow:auto;background:#fff;border:3px solid var(--contorno);border-radius:24px;box-shadow:6px 6px 0 var(--contorno);padding:18px;text-align:center;animation:subir .3s ease-out}
+@keyframes subir{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.painel-emoji{font-size:3.4rem}
+.pular{animation:pular .7s ease-in-out infinite alternate}
+@keyframes pular{to{transform:translateY(-10px) rotate(8deg)}}
+.explicacao{font-size:1.25rem;font-weight:700}
+.msg-acerto{font-size:1.8rem}
+
+/* ---------- Confete de acerto ---------- */
+.confete{position:fixed;z-index:50;pointer-events:none;font-size:26px;transform:translate(-50%,-50%);animation:explodir .9s ease-out forwards}
+@keyframes explodir{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4) rotate(220deg);opacity:0}}
+
+/* ---------- Resultado ---------- */
+.estrelas-resultado{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.estrela{font-size:4.2rem;display:inline-block;transform:scale(0);animation:aparecer .55s cubic-bezier(.3,1.6,.5,1) forwards}
+.estrela.vazia{filter:grayscale(1);opacity:.35}
+@keyframes aparecer{to{transform:scale(1)}}
+.medalha-nova{font-size:1.4rem;font-weight:900;background:var(--amarelo);border:3px solid var(--contorno);border-radius:16px;padding:10px;margin:10px 0;animation:pop .6s}
+
+@media (max-width:380px){
+  .titulo-ceu{font-size:2rem}
+  .enunciado{font-size:1.25rem}
+  .btn-alt{font-size:1.7rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01s !important;animation-iteration-count:1 !important}
+}
+</style>
+</head>
+<body>
+
+<div class="nuvem n1"></div>
+<div class="nuvem n2"></div>
+<div class="nuvem n3"></div>
+
+<header class="topo">
+  <button class="btn-icone" id="btnMenu" aria-label="Voltar ao menu">🏠</button>
+  <div class="topo-titulo" id="topoTitulo">Partes Iguais</div>
+  <button class="btn-icone" id="btnSom" aria-label="Ligar ou desligar o som">🔊</button>
+</header>
+
+<main id="app"></main>
+
+<div id="overlay" class="overlay escondido" role="dialog" aria-modal="true"></div>
+
+<script>
+/* =========================================================
+   1. CONFIGURAÇÕES FÁCEIS DE AJUSTAR
+   ========================================================= */
+
+/* Mascote que aparece ao lado do nome e na tela inicial. */
+const MASCOTE = '🦉';
+
+/* Estrelas: 3 estrelas errando no máximo ERROS_PARA_3_ESTRELAS na primeira tentativa;
+   2 estrelas acertando pelo menos FRACAO_PARA_2_ESTRELAS das perguntas; senão 1 estrela. */
+const ERROS_PARA_3_ESTRELAS = 1;
+const FRACAO_PARA_2_ESTRELAS = 0.6;
+
+/* Nome usado para guardar o progresso no navegador. */
+const CHAVE_ARMAZENAMENTO = 'gamificapampa-partes-iguais-v2';
+
+/* Níveis: "maximo" é o maior número usado; "alternativas" é a quantidade de botões. */
+const NIVEIS = [
+  { id: 'facil',   nome: 'Fácil',   emoji: '🍎', maximo: 20,  alternativas: 3, descricao: 'Até 20. Separe objetos, conte grupos e escolha desenhos.' },
+  { id: 'medio',   nome: 'Médio',   emoji: '🤔', maximo: 50,  alternativas: 4, descricao: 'Até 50. Perguntas diretas, contas e certo ou errado.' },
+  { id: 'dificil', nome: 'Difícil', emoji: '🏆', maximo: 100, alternativas: 4, descricao: 'Até 100. Situações do dia a dia e comparações.' },
+];
+
+/* Quantas perguntas de cada tipo entram numa rodada (a ordem é sorteada).
+   "umaParte" vale para Metade, Terça, Quarta, Quinta e Décima;
+   "misturado" vale para o Desafio Misturado.
+   Tipos disponíveis: separar, contarGrupos, escolherDesenho, direta, conta,
+   verdadeiroFalso, nomeDaParte, divisaoParaParte, situacao, quantoSobra,
+   comparacao, comparacaoDiferente. */
+const MISTURA_DE_PERGUNTAS = {
+  facil: {
+    umaParte:  { separar: 3, contarGrupos: 3, escolherDesenho: 2 },
+    misturado: { separar: 3, contarGrupos: 3, escolherDesenho: 2 },
+  },
+  medio: {
+    umaParte:  { direta: 2, conta: 2, verdadeiroFalso: 2, escolherDesenho: 2 },
+    misturado: { direta: 2, conta: 1, nomeDaParte: 2, divisaoParaParte: 1, verdadeiroFalso: 2 },
+  },
+  dificil: {
+    umaParte:  { situacao: 3, quantoSobra: 2, comparacao: 2, comparacaoDiferente: 1 },
+    misturado: { situacao: 3, quantoSobra: 1, comparacao: 1, comparacaoDiferente: 1, nomeDaParte: 2 },
+  },
+};
+
+/* Atividades do menu. "divisores" diz quais divisões entram na atividade. */
+const CONTEUDOS = [
+  { id: 'metade',    nome: 'Metade',            simbolo: '÷2',  divisores: [2],             cor: '#ff8787', dica: 'Metade é dividir em 2 partes iguais.' },
+  { id: 'terca',     nome: 'Terça parte',       simbolo: '÷3',  divisores: [3],             cor: '#ffa94d', dica: 'Terça parte é dividir em 3 partes iguais.' },
+  { id: 'quarta',    nome: 'Quarta parte',      simbolo: '÷4',  divisores: [4],             cor: '#ffd43b', dica: 'Quarta parte é dividir em 4 partes iguais.' },
+  { id: 'quinta',    nome: 'Quinta parte',      simbolo: '÷5',  divisores: [5],             cor: '#69db7c', dica: 'Quinta parte é dividir em 5 partes iguais.' },
+  { id: 'decima',    nome: 'Décima parte',      simbolo: '÷10', divisores: [10],            cor: '#b197fc', dica: 'Décima parte é dividir em 10 partes iguais.' },
+  { id: 'misturado', nome: 'Desafio Misturado', simbolo: '🎲',  divisores: [2, 3, 4, 5, 10], cor: '#f783ac', dica: 'Todas as partes juntas. Preste atenção!' },
+];
+
+/* Nome de cada parte. */
+const NOME_PARTE = { 2: 'metade', 3: 'terça parte', 4: 'quarta parte', 5: 'quinta parte', 10: 'décima parte' };
+const DIVISORES = [2, 3, 4, 5, 10];
+
+/* Objetos desenhados no nível Fácil e nas ajudas. */
+const OBJETOS = [
+  { emoji: '🍎', nome: 'maçãs' },     { emoji: '🍌', nome: 'bananas' },
+  { emoji: '🍓', nome: 'morangos' },  { emoji: '🍊', nome: 'laranjas' },
+  { emoji: '⚽', nome: 'bolas' },     { emoji: '🎈', nome: 'balões' },
+  { emoji: '⭐', nome: 'estrelas' },  { emoji: '🐟', nome: 'peixinhos' },
+  { emoji: '🍪', nome: 'biscoitos' }, { emoji: '🔵', nome: 'bolinhas' },
+  { emoji: '🐞', nome: 'joaninhas' }, { emoji: '🌻', nome: 'flores' },
+];
+
+/* Jeitos diferentes de fazer a pergunta direta (nível Médio). */
+const FRASES_DIRETAS = [
+  ({ n, d }) => `Qual é ${comArtigo(d)} de ${n}?`,
+  ({ n, d }) => `Quanto vale ${comArtigo(d)} de ${n}?`,
+  ({ n, d }) => `${cap(comArtigo(d))} de ${n} é igual a quanto?`,
+  ({ n, d }) => `Repartindo ${n} em ${d} partes iguais, quanto fica em cada parte?`,
+];
+
+/* Jeitos diferentes de perguntar o nome da parte. */
+const FRASES_NOME_DA_PARTE = [
+  ({ n, q }) => `${q} é que parte de ${n}?`,
+  ({ n, q }) => `Repartindo ${n} em partes iguais, cada parte ficou com ${q}. Que parte de ${n} é essa?`,
+];
+
+/* Nomes usados nas situações do nível Difícil. */
+const NOMES = ['Ana', 'Pedro', 'Júlia', 'Davi', 'Lara', 'Miguel', 'Sofia', 'Arthur', 'Helena', 'Theo', 'Valentina', 'Gael'];
+
+/* Situações do dia a dia: a resposta é a parte. "parte" chega como "a terça parte", "a metade"... */
+const SITUACOES = [
+  { emoji: '🃏', texto: ({ nome, n, parte }) => `${nome} tem ${n} figurinhas e deu ${parte} delas para o irmão. Quantas figurinhas o irmão ganhou?` },
+  { emoji: '🎈', texto: ({ n, parte }) => `Na festa havia ${n} balões. ${cap(parte)} dos balões era azul. Quantos balões azuis havia?` },
+  { emoji: '🍊', texto: ({ nome, n, parte }) => `${nome} colheu ${n} laranjas e vendeu ${parte} na feira. Quantas laranjas foram vendidas?` },
+  { emoji: '📚', texto: ({ n, parte }) => `A biblioteca da escola ganhou ${n} livros. ${cap(parte)} deles é de aventura. Quantos livros são de aventura?` },
+  { emoji: '🪙', texto: ({ nome, n, parte }) => `${nome} juntou ${n} reais e gastou ${parte} num lanche. Quantos reais foram gastos?` },
+  { emoji: '🚌', texto: ({ n, parte }) => `Um ônibus levava ${n} passageiros. ${cap(parte)} desceu na praça. Quantos passageiros desceram?` },
+  { emoji: '🧁', texto: ({ nome, n, parte }) => `${nome} fez ${n} bolinhos e deu ${parte} para os vizinhos. Quantos bolinhos os vizinhos ganharam?` },
+  { emoji: '🐄', texto: ({ n, parte }) => `Numa fazenda do Pampa há ${n} vacas. ${cap(parte)} delas é malhada. Quantas vacas são malhadas?` },
+  { emoji: '✏️', texto: ({ n, parte }) => `A professora tem ${n} lápis e vai entregar ${parte} para o 3º ano. Quantos lápis a turma vai receber?` },
+  { emoji: '🌽', texto: ({ n, parte }) => `Numa plantação há ${n} pés de milho. ${cap(parte)} já foi colhida. Quantos pés de milho foram colhidos?` },
+  { emoji: '📒', texto: ({ nome, n, parte }) => `O álbum de ${nome} tem ${n} páginas, e ${parte} já está completa. Quantas páginas estão completas?` },
+  { emoji: '🏆', texto: ({ n, parte }) => `Um time fez ${n} pontos no campeonato. ${cap(parte)} dos pontos foi feita em casa. Quantos pontos foram feitos em casa?` },
+  { emoji: '🌱', texto: ({ nome, n, parte }) => `Na horta da escola há ${n} mudas. ${nome} plantou ${parte} delas. Quantas mudas ${nome} plantou?` },
+  { emoji: '🍬', texto: ({ nome, n, parte }) => `Um pacote tem ${n} balas. ${nome} guardou ${parte} para depois. Quantas balas foram guardadas?` },
+  { emoji: '🐑', texto: ({ n, parte }) => `Um campeiro cuida de ${n} ovelhas. ${cap(parte)} delas é preta. Quantas ovelhas são pretas?` },
+  { emoji: '🥟', texto: ({ n, parte }) => `Para a festa junina foram feitos ${n} pastéis. ${cap(parte)} era de queijo. Quantos pastéis eram de queijo?` },
+];
+
+/* Situações em que a resposta é o que sobrou (total menos a parte). */
+const SOBRAS = [
+  { emoji: '🃏', texto: ({ nome, n, parte }) => `${nome} tinha ${n} figurinhas e deu ${parte} delas para a prima. Com quantas figurinhas ${nome} ficou?` },
+  { emoji: '🍞', texto: ({ n, parte }) => `A padaria fez ${n} pães. ${cap(parte)} foi vendida de manhã. Quantos pães sobraram para a tarde?` },
+  { emoji: '🪙', texto: ({ nome, n, parte }) => `${nome} tinha ${n} reais e gastou ${parte} num brinquedo. Quantos reais sobraram?` },
+  { emoji: '🚌', texto: ({ n, parte }) => `Um ônibus saiu com ${n} passageiros. ${cap(parte)} desceu na primeira parada. Quantos passageiros continuaram no ônibus?` },
+  { emoji: '🐔', texto: ({ n, parte }) => `Na fazenda há ${n} galinhas. ${cap(parte)} está dentro do galinheiro. Quantas galinhas estão do lado de fora?` },
+  { emoji: '📖', texto: ({ nome, n, parte }) => `Um livro tem ${n} páginas. ${nome} já leu ${parte}. Quantas páginas faltam ler?` },
+];
+
+/* Mensagens de incentivo no acerto (e = nome do jogador). */
+const INCENTIVOS = [
+  e => `Muito bem, ${e}!`,
+  e => `Isso aí, ${e}!`,
+  () => 'Que cabeça boa!',
+  () => 'Dividiu certinho!',
+  e => `Show de bola, ${e}!`,
+  () => 'Você é fera da divisão!',
+  e => `Mandou bem, ${e}! 👏`,
+  () => 'Partes iguais, resposta certa!',
+];
+
+/* Alternativas erradas ficam perto da certa. DISTANCIA_MINIMA e PROPORCAO_DISTANCIA
+   controlam o quanto elas podem se afastar da resposta. */
+const DISTANCIA_MINIMA = 3;
+const PROPORCAO_DISTANCIA = 0.4;   // até 40% do resultado para mais ou para menos
+const PASSOS_VIZINHOS = [1, 2, 3, 4, 5, 10];
+
+/* Quantos números diferentes cada divisão precisa ter num nível (para variar as perguntas). */
+const MINIMO_DE_NUMEROS = 4;
+
+/* =========================================================
+   2. FUNÇÕES PEQUENAS DE APOIO
+   ========================================================= */
+const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
+const indiceAleatorio = lista => Math.floor(Math.random() * lista.length);
+const cap = texto => texto.charAt(0).toUpperCase() + texto.slice(1);
+const comArtigo = d => `a ${NOME_PARTE[d]}`;
+const mdc = (a, b) => (b === 0 ? a : mdc(b, a % b));
+const mmc = (a, b) => (a * b) / mdc(a, b);
+const textoEstrelas = k => '★'.repeat(k) + '☆'.repeat(3 - k);
+const corDoDivisor = d => (CONTEUDOS.find(c => c.divisores.length === 1 && c.divisores[0] === d) || CONTEUDOS[5]).cor;
+const gruposIguais = p => Array(p.d).fill(p.q);
+const textoConta = p => `${p.n} dividido por ${p.d} dá ${p.q} em cada parte.`;
+
+/* Embaralha devolvendo uma lista nova (Fisher-Yates). */
+function embaralhar(lista) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+/* Reparte n em g grupos, um para cada, como a criança faria (podem sobrar diferenças). */
+const repartir = (n, g) => Array.from({ length: g }, (_, i) => Math.floor(n / g) + (i < n % g ? 1 : 0));
+
+/* Cria um elemento HTML. O texto entra sempre como texto (seguro para o nome digitado). */
+function el(tag, props = {}, ...filhos) {
+  const no = document.createElement(tag);
+  for (const [chave, valor] of Object.entries(props)) {
+    if (valor == null || valor === false) continue;
+    if (chave === 'class') no.className = valor;
+    else if (chave === 'style') no.style.cssText = valor;
+    else if (chave.startsWith('on')) no.addEventListener(chave.slice(2), valor);
+    else no.setAttribute(chave, valor === true ? '' : valor);
+  }
+  for (const filho of filhos.flat()) {
+    if (filho == null || filho === false) continue;
+    no.append(filho instanceof Node ? filho : document.createTextNode(String(filho)));
+  }
+  return no;
+}
+
+/* =========================================================
+   3. PROGRESSO SALVO NO NAVEGADOR (por jogador)
+   ========================================================= */
+const dadosVazios = () => ({ som: true, ultimoJogador: '', jogadores: {} });
+
+function carregarDados() {
+  try {
+    const texto = localStorage.getItem(CHAVE_ARMAZENAMENTO);
+    if (!texto) return dadosVazios();
+    const lido = JSON.parse(texto);
+    const valido = lido && typeof lido === 'object' && lido.jogadores && typeof lido.jogadores === 'object';
+    return valido ? { ...dadosVazios(), ...lido } : dadosVazios();
+  } catch (erro) {
+    console.warn('Não deu para ler o progresso salvo. O jogo começa do zero.', erro);
+    return dadosVazios();
+  }
+}
+
+function salvarDados() {
+  try {
+    localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(dados));
+  } catch (erro) {
+    console.warn('Não deu para salvar o progresso. O jogo continua normalmente.', erro);
+  }
+}
+
+/* O prefixo evita nomes especiais (como "__proto__") virarem problema. */
+const chaveJogador = nome => 'j:' + nome.toLowerCase();
+
+function estrelasDoJogador() {
+  const registro = dados.jogadores[chaveJogador(jogador)];
+  return (registro && registro.estrelas) || {};
+}
+
+function estrelasDe(atividade, nivel) {
+  const valor = (estrelasDoJogador()[atividade] || {})[nivel];
+  return Number.isInteger(valor) ? Math.max(0, Math.min(3, valor)) : 0;
+}
+
+function gravarEstrelas(atividade, nivel, quantidade) {
+  const atuais = estrelasDoJogador();
+  const daAtividade = { ...(atuais[atividade] || {}), [nivel]: quantidade };
+  dados = {
+    ...dados,
+    jogadores: { ...dados.jogadores, [chaveJogador(jogador)]: { nome: jogador, estrelas: { ...atuais, [atividade]: daAtividade } } },
+  };
+  salvarDados();
+}
+
+const temMedalha = atividade => NIVEIS.every(nv => estrelasDe(atividade, nv.id) === 3);
+
+/* =========================================================
+   4. SONS (Web Audio API, sem arquivos)
+   ========================================================= */
+let contextoAudio = null;
+
+function obterAudio() {
+  if (!contextoAudio) {
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return null;
+    contextoAudio = new Contexto();
+  }
+  if (contextoAudio.state === 'suspended') contextoAudio.resume();
+  return contextoAudio;
+}
+
+/* Toca uma nota: frequência (Hz), quando começa (s), duração (s). */
+function nota(ctx, freq, inicio, duracao, tipo = 'triangle', volume = 0.2) {
+  const osc = ctx.createOscillator();
+  const ganho = ctx.createGain();
+  const t = ctx.currentTime + inicio;
+  osc.type = tipo;
+  osc.frequency.value = freq;
+  ganho.gain.setValueAtTime(0.0001, t);
+  ganho.gain.exponentialRampToValueAtTime(volume, t + 0.02);
+  ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
+  osc.connect(ganho).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duracao + 0.05);
+}
+
+const SONS = {
+  clique:  ctx => nota(ctx, 660, 0, 0.08, 'triangle', 0.1),
+  pop:     ctx => nota(ctx, 880, 0, 0.07, 'sine', 0.15),
+  acerto:  ctx => { nota(ctx, 523, 0, 0.15); nota(ctx, 659, 0.1, 0.15); nota(ctx, 784, 0.2, 0.3); },
+  erro:    ctx => { nota(ctx, 392, 0, 0.18, 'sine', 0.12); nota(ctx, 349, 0.16, 0.25, 'sine', 0.12); }, // som suave, sem susto
+  estrela: ctx => { nota(ctx, 988, 0, 0.18); nota(ctx, 1319, 0.08, 0.25, 'triangle', 0.15); },
+};
+
+function tocar(nome) {
+  if (!dados.som) return;
+  try {
+    const ctx = obterAudio();
+    if (ctx) SONS[nome](ctx);
+  } catch (erro) {
+    console.warn('Som indisponível neste aparelho.', erro);
+  }
+}
+
+/* =========================================================
+   5. ESTADO DO JOGO E NAVEGAÇÃO ENTRE TELAS
+   ========================================================= */
+const app = document.getElementById('app');
+const overlay = document.getElementById('overlay');
+const btnMenu = document.getElementById('btnMenu');
+const btnSom = document.getElementById('btnSom');
+const topoTitulo = document.getElementById('topoTitulo');
+
+let dados = carregarDados();
+let jogador = '';
+let rodada = null;          // rodada em andamento
+let ultimoIncentivo = -1;
+let temporizador = null;
+
+function mostrar(tela) {
+  clearTimeout(temporizador);
+  fecharOverlay();
+  app.replaceChildren(tela);
+  topoTitulo.textContent = jogador ? `${MASCOTE} ${jogador}` : 'Partes Iguais';
+  btnMenu.style.visibility = jogador ? 'visible' : 'hidden';
+  window.scrollTo(0, 0);
+}
+
+function atualizarBotaoSom() {
+  btnSom.textContent = dados.som ? '🔊' : '🔇';
+  btnSom.setAttribute('aria-pressed', String(dados.som));
+}
+
+btnSom.addEventListener('click', () => {
+  dados = { ...dados, som: !dados.som };
+  salvarDados();
+  atualizarBotaoSom();
+  tocar('clique');
+});
+
+btnMenu.addEventListener('click', () => { tocar('clique'); telaMenu(); });
+
+/* =========================================================
+   6. TELA INICIAL (nome do jogador)
+   ========================================================= */
+function telaInicio() {
+  jogador = '';
+  const campo = el('input', { class: 'campo', id: 'nomeJogador', type: 'text', maxlength: '20', placeholder: 'Ex.: Maria', autocomplete: 'off' });
+  campo.value = dados.ultimoJogador || '';
+
+  const comecar = () => {
+    const nome = campo.value.trim().replace(/\s+/g, ' ');
+    if (!nome) {
+      campo.classList.add('tremer');
+      campo.focus();
+      setTimeout(() => campo.classList.remove('tremer'), 450);
+      return;
+    }
+    jogador = nome;
+    dados = { ...dados, ultimoJogador: nome };
+    salvarDados();
+    tocar('acerto');
+    telaMenu();
+  };
+  campo.addEventListener('keydown', e => { if (e.key === 'Enter') comecar(); });
+
+  mostrar(el('section', {},
+    el('h1', { class: 'titulo-ceu' }, 'Partes Iguais'),
+    el('p', { class: 'subtitulo' }, 'Metade, terça, quarta, quinta e décima parte!'),
+    el('div', { class: 'cartao' },
+      el('div', { class: 'logo' }, `🍎➗${MASCOTE}`),
+      el('label', { class: 'rotulo', for: 'nomeJogador' }, 'Seu nome:'),
+      campo,
+      el('button', { class: 'btn btn-grande btn-verde', onclick: comecar }, 'Começar ▶'))));
+}
+
+/* =========================================================
+   7. MENU DE ATIVIDADES
+   ========================================================= */
+function cartaoAtividade(c) {
+  const linhas = NIVEIS.map(nv =>
+    el('div', { class: 'linha-nivel' }, el('span', {}, nv.nome), el('span', { class: 'mini-estrelas' }, textoEstrelas(estrelasDe(c.id, nv.id)))));
+  return el('button', { class: 'cartao-atividade', style: `--cor:${c.cor}`, onclick: () => { tocar('clique'); telaNivel(c); } },
+    temMedalha(c.id) ? el('span', { class: 'medalha', 'aria-label': 'Medalha conquistada' }, '🏅') : null,
+    el('span', { class: 'simbolo' }, c.simbolo),
+    el('span', { class: 'nome-atividade' }, c.nome),
+    el('div', { class: 'niveis-mini' }, linhas));
+}
+
+function telaMenu() {
+  if (!jogador) { telaInicio(); return; }
+  mostrar(el('section', {},
+    el('p', { class: 'saudacao' }, `Olá, ${jogador}! Escolha uma atividade:`),
+    el('div', { class: 'grade-atividades' }, CONTEUDOS.map(cartaoAtividade)),
+    el('button', { class: 'btn btn-pequeno btn-grande', onclick: telaInicio }, '✏️ Trocar de jogador')));
+}
+
+/* =========================================================
+   8. ESCOLHA DE NÍVEL
+   ========================================================= */
+function telaNivel(c) {
+  const botoes = NIVEIS.map(nv =>
+    el('button', { class: 'btn btn-nivel', onclick: () => { tocar('clique'); iniciarRodada(c, nv); } },
+      el('span', { class: 'nivel-emoji' }, nv.emoji),
+      el('span', { class: 'nivel-textos' }, el('strong', {}, nv.nome), el('small', {}, nv.descricao)),
+      el('span', { class: 'mini-estrelas' }, textoEstrelas(estrelasDe(c.id, nv.id)))));
+
+  mostrar(el('section', { style: `--cor:${c.cor}` },
+    el('div', { class: 'faixa-titulo' }, el('span', { class: 'simbolo' }, c.simbolo), el('h2', {}, c.nome)),
+    el('p', { class: 'dica-conteudo' }, c.dica),
+    botoes,
+    el('button', { class: 'btn btn-grande', onclick: telaMenu }, '⬅ Voltar ao menu')));
+}
+
+/* =========================================================
+   9. SORTEIO DAS PERGUNTAS (sempre divisão exata)
+   ========================================================= */
+
+/* Números divisíveis por d até o máximo do nível.
+   Evita quociente 1 (fácil demais). Se não houver números diferentes suficientes
+   (ex.: ÷10 até 20), aceita quociente 1 e, se ainda faltar, aumenta o limite de d em d. */
+function numerosPossiveis(d, maximo) {
+  const montar = (qMin, limite) => {
+    const lista = [];
+    for (let q = qMin; d * q <= limite; q++) lista.push(d * q);
+    return lista;
+  };
+  const semQuocienteUm = montar(2, maximo);
+  if (semQuocienteUm.length >= MINIMO_DE_NUMEROS) return semQuocienteUm;
+  let limite = maximo;
+  let lista = montar(1, limite);
+  while (lista.length < MINIMO_DE_NUMEROS) {
+    limite += d;
+    lista = montar(1, limite);
+  }
+  return lista;
+}
+
+/* Base das perguntas sobre "a parte de um número". */
+function perguntaDaParte(tipo, c, nv) {
+  const d = sortear(c.divisores);
+  const n = sortear(numerosPossiveis(d, nv.maximo));
+  return { tipo, n, d, q: n / d, objeto: sortear(OBJETOS), chave: `${tipo}-${d}-${n}`, marcas: [`numero-${d}-${n}`] };
+}
+
+function tiposDaRodada(c, nv) {
+  const mistura = MISTURA_DE_PERGUNTAS[nv.id][c.divisores.length > 1 ? 'misturado' : 'umaParte'];
+  return embaralhar(Object.entries(mistura).flatMap(([tipo, quantidade]) => Array(quantidade).fill(tipo)));
+}
+
+function tentarCriar(criar, aceita, tentativas) {
+  for (let i = 0; i < tentativas; i++) {
+    const pergunta = criar();
+    if (aceita(pergunta)) return pergunta;
+  }
+  return null;
+}
+
+/* Monta a rodada sem repetir pergunta. Primeiro tenta também não repetir números
+   nem modelos de situação ("marcas"); se não der, aceita só a pergunta nova. */
+function gerarPerguntas(c, nv) {
+  const chaves = new Set();
+  const marcas = new Set();
+  return tiposDaRodada(c, nv).map(tipo => {
+    const criar = () => TIPOS[tipo].criar(c, nv);
+    const nova = p => !chaves.has(p.chave);
+    const variada = p => nova(p) && p.marcas.every(m => !marcas.has(m));
+    const pergunta = tentarCriar(criar, variada, 200) || tentarCriar(criar, nova, 200) || criar();
+    chaves.add(pergunta.chave);
+    pergunta.marcas.forEach(m => marcas.add(m));
+    return pergunta;
+  });
+}
+
+/* =========================================================
+   10. ALTERNATIVAS PARECIDAS COM A RESPOSTA CERTA
+   1º) outra parte do mesmo número (ex.: a terça parte no lugar da quarta);
+   2º) números vizinhos do resultado (engano na conta).
+   ========================================================= */
+const distanciaPara = valor => Math.max(DISTANCIA_MINIMA, Math.ceil(valor * PROPORCAO_DISTANCIA));
+
+function vizinhosDe(valor, maximo) {
+  const distancia = distanciaPara(valor);
+  const candidatos = PASSOS_VIZINHOS
+    .flatMap(passo => [valor + passo, valor - passo])
+    .filter(v => v > 0 && v <= maximo && Math.abs(v - valor) <= distancia);
+  return embaralhar(candidatos).map(v => ({ valor: v, erro: 'conta' }));
+}
+
+function enganosDaParte(n, d, q) {
+  const distancia = distanciaPara(q);
+  const outrasPartes = DIVISORES
+    .filter(x => x !== d && n % x === 0)
+    .map(x => ({ valor: n / x, erro: 'outraParte', divisorUsado: x }))
+    .filter(e => e.valor !== q && Math.abs(e.valor - q) <= distancia);
+  return [...embaralhar(outrasPartes).slice(0, 1), ...vizinhosDe(q, n)];
+}
+
+function montarAlternativas(certo, enganos, quantidade) {
+  const usados = new Set([certo]);
+  const erradas = [];
+  for (const engano of enganos) {
+    if (erradas.length >= quantidade - 1) break;
+    if (usados.has(engano.valor)) continue;
+    usados.add(engano.valor);
+    erradas.push({ ...engano, rotulo: String(engano.valor), correta: false });
+  }
+  return embaralhar([{ rotulo: String(certo), correta: true }, ...erradas]);
+}
+
+const alternativasDaParte = p => montarAlternativas(p.q, enganosDaParte(p.n, p.d, p.q), rodada.nivel.alternativas);
+
+/* Opções com nomes de partes: a certa e outras, preferindo as que dividem n exatamente. */
+function divisoresParaOpcoes(n, d, quantidade) {
+  const exatos = embaralhar(DIVISORES.filter(x => x !== d && n % x === 0));
+  const outros = embaralhar(DIVISORES.filter(x => x !== d && n % x !== 0));
+  return [d, ...[...exatos, ...outros].slice(0, quantidade - 1)].sort((a, b) => a - b);
+}
+
+/* =========================================================
+   11. DESENHOS (grupos e barras de comparação)
+   ========================================================= */
+function desenharGrupos(tamanhos, emoji, opcoes = {}) {
+  const { mostrarQuantidade = false, mini = false, primeiroSaiu = false } = opcoes;
+  const usarPontos = Math.max(...tamanhos) > (mini ? 8 : 12); // muitos objetos: bolinhas cabem melhor
+  const grupos = tamanhos.map((tamanho, i) => {
+    const itens = Array.from({ length: tamanho }, () => (usarPontos ? el('span', { class: 'ponto' }) : el('span', {}, emoji)));
+    return el('div', { class: 'grupo-desenho' + (primeiroSaiu && i === 0 ? ' saiu' : '') },
+      el('div', { class: 'itens-desenho' }, itens),
+      mostrarQuantidade ? el('div', { class: 'qtd' }, String(tamanho)) : null);
+  });
+  return el('div', { class: 'desenho-grupos' + (mini ? ' mini' : '') }, grupos);
+}
+
+function barraPartes(partes, cor) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 300 44');
+  svg.setAttribute('class', 'barra');
+  const largura = 300 / partes;
+  for (let i = 0; i < partes; i++) {
+    const r = document.createElementNS(ns, 'rect');
+    r.setAttribute('x', i * largura + 2);
+    r.setAttribute('y', 2);
+    r.setAttribute('width', largura - 4);
+    r.setAttribute('height', 40);
+    r.setAttribute('rx', 7);
+    r.setAttribute('fill', i === 0 ? cor : '#ffffff');
+    r.setAttribute('stroke', '#1d2340');
+    r.setAttribute('stroke-width', 3);
+    svg.append(r);
+  }
+  return svg;
+}
+
+/* Desenho padrão da resposta: grupos iguais com a quantidade e a conta. */
+function desenhoDaParte(p) {
+  return el('div', {},
+    desenharGrupos(gruposIguais(p), p.objeto.emoji, { mostrarQuantidade: true }),
+    el('p', { class: 'conta' }, `${p.n} ÷ ${p.d} = ${p.q}`));
+}
+
+const resumoDaParte = p => `${cap(comArtigo(p.d))} de ${p.n} é ${p.q}, porque ${p.n} ÷ ${p.d} = ${p.q}.`;
+
+/* Explicação dos enganos mais comuns nas perguntas sobre a parte de um número. */
+function explicarParte(p, engano) {
+  const Parte = cap(NOME_PARTE[p.d]);
+  const conta = textoConta(p);
+  switch (engano.erro) {
+    case 'outraParte': {
+      const x = engano.divisorUsado;
+      return `${p.n / x} é ${comArtigo(x)} de ${p.n}. ${Parte} é dividir em ${p.d} partes iguais. ${conta}`;
+    }
+    case 'desigual':
+      return `As partes precisam ser iguais! ${Parte} é dividir em ${p.d} grupos com a mesma quantidade. ${conta}`;
+    case 'outraQuantidade':
+      return `Esse desenho tem ${engano.grupos} grupos. ${Parte} é dividir em ${p.d} grupos iguais. ${conta}`;
+    default:
+      return `Quase! ${Parte} é dividir em ${p.d} partes iguais. Confira a conta: ${conta}`;
+  }
+}
+
+/* =========================================================
+   12. TIPOS DE PERGUNTA
+   Cada tipo sabe: criar (sortear números), mostrar (desenhar na tela)
+   e explicar (frase para cada engano). Resumo e desenho da resposta
+   usam o padrão acima quando o tipo não define os seus.
+   ========================================================= */
+function cartaoPergunta(emoji, enunciado, dica) {
+  return el('div', { class: 'cartao pergunta' },
+    emoji ? el('div', { class: 'emoji-grande' }, emoji) : null,
+    el('p', { class: 'enunciado' }, enunciado),
+    dica ? el('p', { class: 'dica' }, dica) : null);
+}
+
+function ajudaComGrupos(p) {
+  const ajuda = el('div', { class: 'ajuda escondido' },
+    el('p', { class: 'dica centro' }, `${p.n} separados em ${p.d} grupos iguais. Conte um grupo!`),
+    desenharGrupos(gruposIguais(p), p.objeto.emoji));
+  const botao = el('button', { class: 'btn btn-ajuda', onclick: () => {
+    tocar('clique');
+    ajuda.classList.toggle('escondido');
+    botao.textContent = ajuda.classList.contains('escondido') ? '💡 Ver ajuda' : '🙈 Esconder ajuda';
+  } }, '💡 Ver ajuda');
+  return [botao, ajuda];
+}
+
+/* ---------- Fácil: conte um grupo já separado ---------- */
+function mostrarContarGrupos(p, area) {
+  area.append(
+    cartaoPergunta(null, `Qual é ${comArtigo(p.d)} de ${p.n}?`, `Repartimos ${p.n} ${p.objeto.nome} em ${p.d} grupos iguais. Conte um grupo.`),
+    desenharGrupos(gruposIguais(p), p.objeto.emoji),
+    botoesAlternativas(alternativasDaParte(p), p));
+}
+
+/* ---------- Fácil e Médio: escolha o desenho com grupos iguais ---------- */
+function criarEscolherDesenho(c, nv) {
+  const p = perguntaDaParte('escolherDesenho', c, nv);
+  const { n, d, q } = p;
+  const desiguais = Array.from({ length: d }, (_, i) => q + (i === 0 ? 1 : 0) - (i === d - 1 ? 1 : 0));
+  const outrasQuantidades = [];
+  for (let g = 2; g <= 10; g++) if (g !== d && n % g === 0) outrasQuantidades.push(g);
+  const g = outrasQuantidades.length ? sortear(outrasQuantidades) : d + 1;
+  const opcoes = embaralhar([
+    { tamanhos: gruposIguais(p), correta: true },
+    { tamanhos: desiguais, correta: false, erro: 'desigual' },
+    { tamanhos: repartir(n, g), correta: false, erro: 'outraQuantidade', grupos: g },
+  ]);
+  return { ...p, opcoes };
+}
+
+function mostrarEscolherDesenho(p, area) {
+  const alternativas = p.opcoes.map((opcao, i) => ({
+    ...opcao,
+    rotulo: `Desenho ${i + 1}`,
+    conteudo: desenharGrupos(opcao.tamanhos, p.objeto.emoji, { mini: true }),
+  }));
+  area.append(
+    cartaoPergunta(p.objeto.emoji, `Em qual desenho ${p.n} ${p.objeto.nome} estão em ${p.d} grupos iguais?`, `Assim achamos ${comArtigo(p.d)} de ${p.n}. Toque no desenho certo.`),
+    botoesAlternativas(alternativas, p, 'desenhos'));
+}
+
+/* ---------- Médio: pergunta direta, com jeitos diferentes de perguntar ---------- */
+function criarDireta(c, nv) {
+  const p = perguntaDaParte('direta', c, nv);
+  return { ...p, texto: sortear(FRASES_DIRETAS)(p) };
+}
+
+function mostrarDireta(p, area) {
+  area.append(
+    cartaoPergunta(p.objeto.emoji, p.texto),
+    botoesAlternativas(alternativasDaParte(p), p),
+    ...ajudaComGrupos(p));
+}
+
+/* ---------- Médio: a conta de dividir ligada ao nome da parte ---------- */
+function mostrarConta(p, area) {
+  area.append(
+    cartaoPergunta('➗', `${p.n} ÷ ${p.d} = ?`, `Dividir por ${p.d} é achar ${comArtigo(p.d)}.`),
+    botoesAlternativas(alternativasDaParte(p), p),
+    ...ajudaComGrupos(p));
+}
+
+/* ---------- Médio: certo ou errado ---------- */
+function criarVerdadeiroFalso(c, nv) {
+  const p = perguntaDaParte('verdadeiroFalso', c, nv);
+  const verdadeira = Math.random() < 0.5;
+  const enganoDito = verdadeira ? null : enganosDaParte(p.n, p.d, p.q)[0];
+  return { ...p, verdadeira, enganoDito, valorDito: verdadeira ? p.q : enganoDito.valor };
+}
+
+function mostrarVerdadeiroFalso(p, area) {
+  area.append(
+    cartaoPergunta('🤔', `${cap(comArtigo(p.d))} de ${p.n} é ${p.valorDito}.`, 'Isso está certo ou errado?'),
+    botoesAlternativas([
+      { rotulo: '✔ Está certo', correta: p.verdadeira, erro: 'disseCerto' },
+      { rotulo: '✘ Está errado', correta: !p.verdadeira, erro: 'disseErrado' },
+    ], p, 'texto'));
+}
+
+function explicarVerdadeiroFalso(p, engano) {
+  const conta = textoConta(p);
+  if (engano.erro === 'disseErrado') return `Está certo, sim! ${conta}`;
+  if (p.enganoDito.erro === 'outraParte') {
+    return `${p.valorDito} é ${comArtigo(p.enganoDito.divisorUsado)} de ${p.n}, não ${comArtigo(p.d)}. ${conta}`;
+  }
+  return `Não é ${p.valorDito}. ${conta}`;
+}
+
+/* ---------- Misturado: qual é o nome da parte? ---------- */
+function criarNomeDaParte(c, nv) {
+  const p = perguntaDaParte('nomeDaParte', c, nv);
+  return { ...p, texto: sortear(FRASES_NOME_DA_PARTE)(p) };
+}
+
+function mostrarNomeDaParte(p, area) {
+  const opcoes = divisoresParaOpcoes(p.n, p.d, rodada.nivel.alternativas).map(x => ({
+    rotulo: cap(comArtigo(x)), correta: x === p.d, erro: 'outraParte', divisorUsado: x,
+  }));
+  area.append(cartaoPergunta('🧩', p.texto), botoesAlternativas(opcoes, p, 'texto'));
+}
+
+function explicarNomeDaParte(p, engano) {
+  const x = engano.divisorUsado;
+  const certa = `${p.q} é ${comArtigo(p.d)} de ${p.n}, porque ${p.n} ÷ ${p.d} = ${p.q}.`;
+  return p.n % x === 0 ? `${certa} ${cap(comArtigo(x))} de ${p.n} é ${p.n / x}.` : certa;
+}
+
+/* ---------- Misturado: a divisão é o mesmo que achar qual parte? ---------- */
+function mostrarDivisaoParaParte(p, area) {
+  const opcoes = divisoresParaOpcoes(p.n, p.d, rodada.nivel.alternativas).map(x => ({
+    rotulo: `${cap(comArtigo(x))} de ${p.n}`, correta: x === p.d, erro: 'outraParte', divisorUsado: x,
+  }));
+  area.append(cartaoPergunta('➗', `Fazer ${p.n} ÷ ${p.d} é o mesmo que achar...`), botoesAlternativas(opcoes, p, 'texto'));
+}
+
+const explicarDivisaoParaParte = p =>
+  `Dividir por ${p.d} é repartir em ${p.d} partes iguais: é achar ${comArtigo(p.d)}. ${textoConta(p)}`;
+
+/* ---------- Difícil: situação do dia a dia ---------- */
+function criarSituacao(c, nv) {
+  const p = perguntaDaParte('situacao', c, nv);
+  const indice = indiceAleatorio(SITUACOES);
+  const s = SITUACOES[indice];
+  return {
+    ...p,
+    objeto: { emoji: s.emoji, nome: 'objetos' },
+    texto: s.texto({ nome: sortear(NOMES), n: p.n, parte: comArtigo(p.d) }),
+    marcas: [...p.marcas, `situacao-${indice}`],
+  };
+}
+
+function mostrarSituacao(p, area) {
+  area.append(cartaoPergunta(p.objeto.emoji, p.texto), botoesAlternativas(alternativasDaParte(p), p));
+}
+
+/* ---------- Difícil: quanto sobrou depois de tirar a parte ---------- */
+function criarQuantoSobra(c, nv) {
+  const p = perguntaDaParte('quantoSobra', c, nv);
+  const indice = indiceAleatorio(SOBRAS);
+  const s = SOBRAS[indice];
+  return {
+    ...p,
+    sobra: p.n - p.q,
+    objeto: { emoji: s.emoji, nome: 'objetos' },
+    texto: s.texto({ nome: sortear(NOMES), n: p.n, parte: comArtigo(p.d) }),
+    marcas: [...p.marcas, `sobra-${indice}`],
+  };
+}
+
+function mostrarQuantoSobra(p, area) {
+  const soAParte = p.q !== p.sobra ? [{ valor: p.q, erro: 'soParte' }] : [];
+  const alternativas = montarAlternativas(p.sobra, [...soAParte, ...vizinhosDe(p.sobra, p.n)], rodada.nivel.alternativas);
+  area.append(cartaoPergunta(p.objeto.emoji, p.texto), botoesAlternativas(alternativas, p));
+}
+
+function explicarQuantoSobra(p, engano) {
+  const passos = `Primeiro ache ${comArtigo(p.d)}: ${p.n} ÷ ${p.d} = ${p.q}. Depois tire do total: ${p.n} − ${p.q} = ${p.sobra}.`;
+  return engano.erro === 'soParte'
+    ? `${p.q} é a parte que saiu. A pergunta é quanto ficou! ${passos}`
+    : `Quase! ${passos}`;
+}
+
+const resumoQuantoSobra = p => `${cap(comArtigo(p.d))} de ${p.n} é ${p.q}. Ficaram ${p.n} − ${p.q} = ${p.sobra}.`;
+
+function desenhoQuantoSobra(p) {
+  return el('div', {},
+    desenharGrupos(gruposIguais(p), p.objeto.emoji, { mostrarQuantidade: true, primeiroSaiu: true }),
+    el('p', { class: 'conta' }, `${p.n} − ${p.q} = ${p.sobra}`));
+}
+
+/* ---------- Difícil: comparar duas partes do mesmo número ---------- */
+function criarComparacao(c, nv) {
+  const a = sortear(c.divisores);
+  const b = sortear(DIVISORES.filter(x => x !== a));
+  const passo = mmc(a, b);
+  const multiplos = [];
+  for (let m = passo; m <= nv.maximo; m += passo) multiplos.push(m);
+  const n = sortear(multiplos);
+  const pede = Math.random() < 0.5 ? 'maior' : 'menor';
+  const [primeiro, segundo] = Math.random() < 0.5 ? [a, b] : [b, a];
+  return { tipo: 'comparacao', n, a: primeiro, b: segundo, pede, chave: `comparacao-${Math.min(a, b)}-${Math.max(a, b)}-${n}-${pede}`, marcas: [`comparacao-${n}`] };
+}
+
+function mostrarComparacao(p, area) {
+  const certo = p.pede === 'maior' ? Math.min(p.a, p.b) : Math.max(p.a, p.b);
+  const opcoes = [p.a, p.b].map(d => ({ rotulo: cap(comArtigo(d)), correta: d === certo, erro: 'maisPartes' }));
+  area.append(
+    cartaoPergunta('⚖️', `O que é ${p.pede}: ${comArtigo(p.a)} ou ${comArtigo(p.b)} de ${p.n}?`),
+    botoesAlternativas([...opcoes, { rotulo: 'As duas são iguais', correta: false, erro: 'iguais' }], p, 'texto'));
+}
+
+function resumoComparacao(p) {
+  return `${cap(comArtigo(p.a))} de ${p.n} é ${p.n / p.a}. ${cap(comArtigo(p.b))} é ${p.n / p.b}.`;
+}
+
+function explicarComparacao(p, engano) {
+  return engano.erro === 'iguais'
+    ? `Não são iguais! Dividir em ${p.a} partes é diferente de dividir em ${p.b} partes. ${resumoComparacao(p)}`
+    : `Quanto mais partes, menor fica cada parte! ${resumoComparacao(p)}`;
+}
+
+function desenhoComparacao(p) {
+  const linha = d => el('div', {},
+    el('div', { class: 'linha-comparacao' }, `${cap(comArtigo(d))} de ${p.n} = ${p.n / d}`),
+    barraPartes(d, corDoDivisor(d)));
+  return el('div', { class: 'comparacao' }, linha(p.a), linha(p.b));
+}
+
+/* ---------- Difícil: comparar partes de números diferentes ---------- */
+function criarComparacaoDiferente(c, nv) {
+  let primeiro;
+  let segundo;
+  do {
+    const d1 = sortear(c.divisores);
+    const d2 = sortear(DIVISORES);
+    primeiro = { d: d1, n: sortear(numerosPossiveis(d1, nv.maximo)) };
+    segundo = { d: d2, n: sortear(numerosPossiveis(d2, nv.maximo)) };
+  } while (primeiro.d === segundo.d && primeiro.n === segundo.n);
+  const pede = Math.random() < 0.5 ? 'maior' : 'menor';
+  return {
+    tipo: 'comparacaoDiferente', primeiro, segundo, pede,
+    chave: `comparacaoDiferente-${primeiro.d}-${primeiro.n}-${segundo.d}-${segundo.n}`,
+    marcas: [`numero-${primeiro.d}-${primeiro.n}`, `numero-${segundo.d}-${segundo.n}`],
+  };
+}
+
+const nomeDoLado = lado => `${cap(comArtigo(lado.d))} de ${lado.n}`;
+const valorDoLado = lado => lado.n / lado.d;
+
+function mostrarComparacaoDiferente(p, area) {
+  const v1 = valorDoLado(p.primeiro);
+  const v2 = valorDoLado(p.segundo);
+  const certo = v1 === v2 ? 'iguais' : ((v1 > v2) === (p.pede === 'maior') ? 'primeiro' : 'segundo');
+  area.append(
+    cartaoPergunta('⚖️', `O que é ${p.pede}: ${comArtigo(p.primeiro.d)} de ${p.primeiro.n} ou ${comArtigo(p.segundo.d)} de ${p.segundo.n}?`, 'Faça as duas contas antes de escolher.'),
+    botoesAlternativas([
+      { rotulo: nomeDoLado(p.primeiro), correta: certo === 'primeiro', erro: 'comparou' },
+      { rotulo: nomeDoLado(p.segundo), correta: certo === 'segundo', erro: 'comparou' },
+      { rotulo: 'As duas são iguais', correta: certo === 'iguais', erro: 'comparou' },
+    ], p, 'texto'));
+}
+
+function resumoComparacaoDiferente(p) {
+  const v1 = valorDoLado(p.primeiro);
+  const v2 = valorDoLado(p.segundo);
+  const contas = `${nomeDoLado(p.primeiro)} é ${v1}. ${nomeDoLado(p.segundo)} é ${v2}.`;
+  if (v1 === v2) return `${contas} Os dois resultados são iguais!`;
+  const [maior, menor] = [Math.max(v1, v2), Math.min(v1, v2)];
+  return p.pede === 'maior' ? `${contas} ${maior} é maior que ${menor}.` : `${contas} ${menor} é menor que ${maior}.`;
+}
+
+function desenhoComparacaoDiferente(p) {
+  const conta = lado => el('p', { class: 'conta' }, `${lado.n} ÷ ${lado.d} = ${valorDoLado(lado)}`);
+  return el('div', {}, conta(p.primeiro), conta(p.segundo));
+}
+
+/* ---------- Fácil: tocar nos objetos e separar em grupos ---------- */
+function mostrarSeparar(p, area) {
+  const estadoInicial = () => ({
+    monte: Array.from({ length: p.n }, (_, i) => i),   // objetos ainda sem grupo
+    grupos: Array.from({ length: p.d }, () => []),
+    selecionado: 0,                                     // grupo que recebe o próximo objeto
+    fase: 'separar',                                    // 'separar' e depois 'responder'
+  });
+  let est = estadoInicial();
+  const classeItem = p.n > 30 ? 'item pequeno' : 'item';
+
+  const enunciado = el('p', { class: 'enunciado' });
+  const dica = el('p', { class: 'dica' });
+  const monteEl = el('div', { class: 'monte' });
+  const gruposEl = el('div', { class: 'grupos' });
+  const acoesEl = el('div', { class: 'acoes' });
+  const respostaEl = el('div', {});
+  area.append(el('div', { class: 'cartao pergunta' }, enunciado, dica), monteEl, gruposEl, acoesEl, respostaEl);
+
+  const separando = () => est.fase === 'separar';
+
+  function colocar(item) {
+    if (!separando()) return;
+    const alvo = est.selecionado;
+    est = {
+      ...est,
+      monte: est.monte.filter(i => i !== item),
+      grupos: est.grupos.map((g, i) => (i === alvo ? [...g, item] : g)),
+      selecionado: (alvo + 1) % p.d,     // passa para o próximo grupo: "um para cada"
+    };
+    tocar('pop');
+    desenhar();
+  }
+
+  function devolver(item, indiceGrupo) {
+    if (!separando()) return;
+    est = {
+      ...est,
+      monte: [...est.monte, item],
+      grupos: est.grupos.map((g, i) => (i === indiceGrupo ? g.filter(x => x !== item) : g)),
+      selecionado: indiceGrupo,
+    };
+    tocar('clique');
+    desenhar();
+  }
+
+  function selecionar(indiceGrupo) {
+    if (!separando()) return;
+    est = { ...est, selecionado: indiceGrupo };
+    tocar('clique');
+    desenhar();
+  }
+
+  /* Coloca um objeto em cada grupo de uma vez (ajuda com números grandes). */
+  function umParaCada() {
+    const quantidade = Math.min(p.d, est.monte.length);
+    const tirados = est.monte.slice(0, quantidade);
+    const destino = k => (est.selecionado + k) % p.d;
+    est = {
+      ...est,
+      monte: est.monte.slice(quantidade),
+      grupos: est.grupos.map((g, i) => [...g, ...tirados.filter((_, k) => destino(k) === i)]),
+      selecionado: (est.selecionado + quantidade) % p.d,
+    };
+    tocar('pop');
+    desenhar();
+  }
+
+  function pronto() {
+    const iguais = est.grupos.every(g => g.length === p.q);
+    if (iguais) {
+      est = { ...est, fase: 'responder' };
+      tocar('estrela');
+      desenhar();
+      return;
+    }
+    rodada = { ...rodada, errouNestaPergunta: true };
+    tocar('erro');
+    mostrarExplicacao(p, { erro: 'desigual' }, () => { est = estadoInicial(); desenhar(); });
+  }
+
+  function desenharMonte() {
+    monteEl.classList.toggle('escondido', !separando());
+    if (!separando()) return;
+    const itens = est.monte.length
+      ? est.monte.map(i => el('button', { class: classeItem, 'aria-label': 'Colocar objeto no grupo marcado', onclick: () => colocar(i) }, p.objeto.emoji))
+      : [el('span', { class: 'monte-vazio' }, 'Tudo repartido! Toque em ✅ Pronto.')];
+    monteEl.replaceChildren(...itens);
+  }
+
+  function desenharGruposDaCrianca() {
+    gruposEl.replaceChildren(...est.grupos.map((g, gi) => {
+      const marcado = separando() && gi === est.selecionado;
+      return el('div', { class: 'grupo' + (marcado ? ' selecionado' : ''), onclick: () => selecionar(gi) },
+        el('div', { class: 'grupo-titulo' }, `${marcado ? '👉 ' : ''}Grupo ${gi + 1}`),
+        el('div', { class: 'grupo-itens' }, g.map(item =>
+          el('button', { class: 'item', 'aria-label': 'Devolver objeto', onclick: e => { e.stopPropagation(); devolver(item, gi); } }, p.objeto.emoji))));
+    }));
+  }
+
+  function desenharAcoes() {
+    if (!separando()) { acoesEl.replaceChildren(); return; }
+    acoesEl.replaceChildren(
+      el('button', { class: 'btn btn-amarelo', disabled: est.monte.length === 0, onclick: umParaCada }, '🔁 Um para cada'),
+      el('button', { class: 'btn', onclick: () => { tocar('clique'); est = estadoInicial(); desenhar(); } }, '↩️ Recomeçar'),
+      el('button', { class: 'btn btn-pronto', disabled: est.monte.length > 0, onclick: pronto }, '✅ Pronto!'));
+  }
+
+  function desenhar() {
+    enunciado.textContent = separando()
+      ? `${cap(comArtigo(p.d))} de ${p.n}: reparta ${p.n} ${p.objeto.nome} em ${p.d} grupos iguais.`
+      : 'Os grupos ficaram iguais! 👏';
+    dica.textContent = separando()
+      ? 'Toque num objeto: ele vai para o grupo com 👉. Toque num grupo para escolher outro.'
+      : `Agora conte: quantos ${p.objeto.nome} ficaram em cada grupo?`;
+    desenharMonte();
+    desenharGruposDaCrianca();
+    desenharAcoes();
+    if (!separando() && !respostaEl.hasChildNodes()) {
+      respostaEl.append(botoesAlternativas(alternativasDaParte(p), p));
+      respostaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  desenhar();
+}
+
+/* Registro dos tipos. Para criar um tipo novo, escreva criar/mostrar/explicar e inclua aqui. */
+const TIPOS = {
+  separar:             { criar: (c, nv) => perguntaDaParte('separar', c, nv), mostrar: mostrarSeparar, explicar: explicarParte },
+  contarGrupos:        { criar: (c, nv) => perguntaDaParte('contarGrupos', c, nv), mostrar: mostrarContarGrupos, explicar: explicarParte },
+  escolherDesenho:     { criar: criarEscolherDesenho, mostrar: mostrarEscolherDesenho, explicar: explicarParte },
+  direta:              { criar: criarDireta, mostrar: mostrarDireta, explicar: explicarParte },
+  conta:               { criar: (c, nv) => perguntaDaParte('conta', c, nv), mostrar: mostrarConta, explicar: explicarParte },
+  verdadeiroFalso:     { criar: criarVerdadeiroFalso, mostrar: mostrarVerdadeiroFalso, explicar: explicarVerdadeiroFalso },
+  nomeDaParte:         { criar: criarNomeDaParte, mostrar: mostrarNomeDaParte, explicar: explicarNomeDaParte },
+  divisaoParaParte:    { criar: (c, nv) => perguntaDaParte('divisaoParaParte', c, nv), mostrar: mostrarDivisaoParaParte, explicar: explicarDivisaoParaParte },
+  situacao:            { criar: criarSituacao, mostrar: mostrarSituacao, explicar: explicarParte },
+  quantoSobra:         { criar: criarQuantoSobra, mostrar: mostrarQuantoSobra, explicar: explicarQuantoSobra, resumo: resumoQuantoSobra, desenho: desenhoQuantoSobra },
+  comparacao:          { criar: criarComparacao, mostrar: mostrarComparacao, explicar: explicarComparacao, resumo: resumoComparacao, desenho: desenhoComparacao },
+  comparacaoDiferente: { criar: criarComparacaoDiferente, mostrar: mostrarComparacaoDiferente, explicar: resumoComparacaoDiferente, resumo: resumoComparacaoDiferente, desenho: desenhoComparacaoDiferente },
+};
+
+const resumoDe = p => (TIPOS[p.tipo].resumo || resumoDaParte)(p);
+const desenhoDe = p => (TIPOS[p.tipo].desenho || desenhoDaParte)(p);
+
+/* =========================================================
+   13. PAINÉIS DE ACERTO E DE EXPLICAÇÃO
+   ========================================================= */
+function abrirOverlay(conteudo) {
+  overlay.replaceChildren(el('div', { class: 'painel' }, conteudo));
+  overlay.classList.remove('escondido');
+}
+function fecharOverlay() {
+  overlay.classList.add('escondido');
+  overlay.replaceChildren();
+}
+
+function mostrarExplicacao(p, engano, aoTentarDeNovo) {
+  abrirOverlay([
+    el('div', { class: 'painel-emoji' }, '🤔'),
+    el('h2', {}, 'Vamos pensar juntos!'),
+    el('p', { class: 'explicacao' }, TIPOS[p.tipo].explicar(p, engano)),
+    desenhoDe(p),
+    el('button', { class: 'btn btn-grande btn-azul', onclick: () => { tocar('clique'); fecharOverlay(); if (aoTentarDeNovo) aoTentarDeNovo(); } }, 'Tentar de novo 💪'),
+  ]);
+}
+
+function mensagemIncentivo() {
+  let indice = indiceAleatorio(INCENTIVOS);
+  if (indice === ultimoIncentivo) indice = (indice + 1) % INCENTIVOS.length;
+  ultimoIncentivo = indice;
+  return INCENTIVOS[indice](jogador);
+}
+
+function mostrarAcerto(p) {
+  const ultima = rodada.indice === rodada.perguntas.length - 1;
+  abrirOverlay([
+    el('div', { class: 'painel-emoji pular' }, sortear(['🎉', '🌟', '🥳', '👏', '🤩', MASCOTE])),
+    el('h2', { class: 'msg-acerto' }, mensagemIncentivo()),
+    el('p', { class: 'explicacao' }, resumoDe(p)),
+    el('button', { class: 'btn btn-grande btn-verde', onclick: proximaPergunta }, ultima ? 'Ver as estrelas ⭐' : 'Próxima ➜'),
+  ]);
+}
+
+/* Estrelinhas que saem do botão certo. */
+function confete(origem) {
+  const caixa = origem.getBoundingClientRect();
+  const x = caixa.left + caixa.width / 2;
+  const y = caixa.top + caixa.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const angulo = Math.random() * Math.PI * 2;
+    const distancia = 60 + Math.random() * 100;
+    const pedaco = el('span', { class: 'confete' }, sortear(['⭐', '✨', '🎉', '💛', '🌟']));
+    pedaco.style.left = `${x}px`;
+    pedaco.style.top = `${y}px`;
+    pedaco.style.setProperty('--dx', `${Math.cos(angulo) * distancia}px`);
+    pedaco.style.setProperty('--dy', `${Math.sin(angulo) * distancia}px`);
+    document.body.append(pedaco);
+    setTimeout(() => pedaco.remove(), 950);
+  }
+}
+
+/* =========================================================
+   14. RODADA: perguntas e respostas
+   ========================================================= */
+function iniciarRodada(c, nv) {
+  rodada = { conteudo: c, nivel: nv, perguntas: gerarPerguntas(c, nv), indice: 0, acertosDePrimeira: 0, errouNestaPergunta: false };
+  mostrarPergunta();
+}
+
+function bolinhasProgresso() {
+  const total = rodada.perguntas.length;
+  const bolinhas = Array.from({ length: total }, (_, i) =>
+    el('span', { class: 'bolinha' + (i < rodada.indice ? ' feita' : '') + (i === rodada.indice ? ' atual' : '') }));
+  return el('div', { class: 'progresso', 'aria-label': `Pergunta ${rodada.indice + 1} de ${total}` },
+    bolinhas, el('span', { class: 'progresso-texto' }, `${rodada.indice + 1}/${total}`));
+}
+
+function mostrarPergunta() {
+  const p = rodada.perguntas[rodada.indice];
+  rodada = { ...rodada, errouNestaPergunta: false };
+
+  const area = el('div', {});
+  mostrar(el('section', { style: `--cor:${rodada.conteudo.cor}` },
+    el('div', { class: 'titulo-jogo' }, `${rodada.conteudo.nome} · ${rodada.nivel.nome}`),
+    el('div', { class: 'cabecalho-jogo' }, bolinhasProgresso()),
+    area));
+  TIPOS[p.tipo].mostrar(p, area);
+}
+
+/* estilo: 'numeros' (2 colunas), 'texto' (1 coluna) ou 'desenhos' (botões com desenho). */
+function botoesAlternativas(alternativas, p, estilo = 'numeros') {
+  const grade = el('div', { class: `alternativas ${estilo}` });
+  alternativas.forEach(alt => {
+    const botao = el('button', { class: 'btn btn-alt', 'aria-label': alt.rotulo, onclick: () => responder(alt, p, botao, grade) }, alt.conteudo || alt.rotulo);
+    grade.append(botao);
+  });
+  return grade;
+}
+
+function responder(alt, p, botao, grade) {
+  if (alt.correta) {
+    if (!rodada.errouNestaPergunta) rodada = { ...rodada, acertosDePrimeira: rodada.acertosDePrimeira + 1 };
+    grade.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    botao.disabled = false;               // o botão certo continua visível e colorido
+    botao.style.pointerEvents = 'none';
+    botao.classList.add('certo');
+    tocar('acerto');
+    confete(botao);
+    temporizador = setTimeout(() => mostrarAcerto(p), 750);
+    return;
+  }
+  rodada = { ...rodada, errouNestaPergunta: true };
+  botao.disabled = true;                  // a criança tenta de novo com as outras opções
+  tocar('erro');
+  mostrarExplicacao(p, alt);
+}
+
+function proximaPergunta() {
+  tocar('clique');
+  rodada = { ...rodada, indice: rodada.indice + 1 };
+  if (rodada.indice >= rodada.perguntas.length) telaResultado();
+  else mostrarPergunta();
+}
+
+/* =========================================================
+   15. RESULTADO DA RODADA (estrelas e medalha)
+   ========================================================= */
+function calcularEstrelas(acertos, total) {
+  if (acertos >= total - ERROS_PARA_3_ESTRELAS) return 3;
+  if (acertos >= Math.ceil(total * FRACAO_PARA_2_ESTRELAS)) return 2;
+  return 1;
+}
+
+function telaResultado() {
+  const { conteudo: c, nivel: nv, acertosDePrimeira, perguntas } = rodada;
+  const estrelas = calcularEstrelas(acertosDePrimeira, perguntas.length);
+  const tinhaMedalha = temMedalha(c.id);
+  if (estrelas > estrelasDe(c.id, nv.id)) gravarEstrelas(c.id, nv.id, estrelas);
+  const ganhouMedalha = !tinhaMedalha && temMedalha(c.id);
+
+  const mensagens = {
+    3: `Incrível, ${jogador}! Três estrelas!`,
+    2: `Muito bem, ${jogador}! Dá para chegar a 3!`,
+    1: `Bom começo, ${jogador}! Vamos treinar mais?`,
+  };
+
+  const linhaEstrelas = Array.from({ length: 3 }, (_, i) =>
+    el('span', { class: 'estrela' + (i < estrelas ? '' : ' vazia'), style: `animation-delay:${0.2 + i * 0.4}s` }, '⭐'));
+
+  mostrar(el('section', { style: `--cor:${c.cor}` },
+    el('div', { class: 'titulo-jogo' }, `${c.nome} · ${nv.nome}`),
+    el('div', { class: 'cartao centro' },
+      el('h2', {}, mensagens[estrelas]),
+      el('div', { class: 'estrelas-resultado' }, linhaEstrelas),
+      el('p', { class: 'explicacao' }, `Você acertou ${acertosDePrimeira} de ${perguntas.length} na primeira tentativa.`),
+      ganhouMedalha ? el('div', { class: 'medalha-nova' }, `🏅 Medalha conquistada: ${c.nome}!`) : null,
+      el('button', { class: 'btn btn-grande btn-verde', onclick: () => { tocar('clique'); iniciarRodada(c, nv); } }, '🔄 Jogar de novo'),
+      el('button', { class: 'btn btn-grande btn-amarelo', onclick: () => { tocar('clique'); telaNivel(c); } }, '📶 Escolher nível'),
+      el('button', { class: 'btn btn-grande', onclick: () => { tocar('clique'); telaMenu(); } }, '🏠 Menu'))));
+
+  for (let i = 0; i < estrelas; i++) setTimeout(() => tocar('estrela'), 450 + i * 400);
+  if (ganhouMedalha) setTimeout(() => tocar('acerto'), 450 + estrelas * 400 + 200);
+}
+
+/* =========================================================
+   16. INÍCIO
+   ========================================================= */
+atualizarBotaoSom();
+telaInicio();
+</script>
+</body>
+</html>
